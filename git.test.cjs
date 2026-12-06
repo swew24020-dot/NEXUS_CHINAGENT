@@ -1,0 +1,50 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const {tmpdir}=require('node:os');
+const {execFileSync}=require('node:child_process');
+const {inspect}=require('./git.cjs');
+
+test('Git inspection distinguishes the index, working tree and untracked files',async t=>{
+  const root=await fs.mkdtemp(path.join(tmpdir(),'nexus-git-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const run=(...args)=>execFileSync('git',args,{cwd:root,windowsHide:true});
+  run('init','--quiet');
+  run('config','core.autocrlf','false');
+  const tracked=path.join(root,'tracked.txt');
+  await fs.writeFile(tracked,'snapshot value\n');
+  run('add','--','tracked.txt');
+  await fs.writeFile(tracked,'working value\n');
+  await fs.writeFile(path.join(root,'.gitattributes'),'tracked.txt filter=fixture\n');
+  run('config','filter.fixture.required','true');
+  await fs.writeFile(path.join(root,'new.txt'),'untracked\n');
+  const status=await inspect(root,'status');
+  assert.match(status,/AM tracked\.txt/);
+  assert.match(status,/\?\? new\.txt/);
+  assert.match(await inspect(root,'diff'),/\+working value/);
+  const staged=await inspect(root,'staged');
+  assert.match(staged,/\+snapshot value/);
+  assert.doesNotMatch(staged,/working value/);
+});
+
+test('Git operations stage, unstage and commit a temporary repository',async t=>{
+  const root=await fs.mkdtemp(path.join(tmpdir(),'nexus-git-write-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const run=(...args)=>execFileSync('git',args,{cwd:root,windowsHide:true}).toString();
+  run('init','--quiet');
+  run('config','user.name','Nexus Tester');
+  run('config','user.email','test@example.invalid');
+  const {changeIndex}=require('./git.cjs');
+  await fs.mkdir(path.join(root,'nested'));
+  await fs.writeFile(path.join(root,'nested','new.txt'),'test');
+  await changeIndex(root,'stage');
+  assert.match(await inspect(root,'status'),/A  nested\/new.txt/);
+  await changeIndex(root,'unstage');
+  assert.match(await inspect(root,'status'),/\?\? nested\//);
+  await changeIndex(root,'stage');
+  await assert.rejects(changeIndex(path.join(root,'nested'),'commit','must fail'),/repository root/);
+  await changeIndex(root,'commit','Nexus fixture');
+  assert.equal(run('log','-1','--format=%s').trim(),'Nexus fixture');
+  assert.equal(await inspect(root,'status'),'');
+});
