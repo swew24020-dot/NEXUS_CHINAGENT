@@ -8,6 +8,7 @@ installers/*/*.exe
 installers/*/*.blockmap
 installers/*/builder-debug.yml
 installers/*/win-unpacked/
+installers/*/win-unpacked.tmp/
 installers/*-staging-*/
 *.log
 .npm-cache/
