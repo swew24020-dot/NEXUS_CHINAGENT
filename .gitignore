@@ -4,6 +4,11 @@ release/
 site-build/
 site-package-stage/
 site-archive*.tgz
+installers/*/*.exe
+installers/*/*.blockmap
+installers/*/builder-debug.yml
+installers/*/win-unpacked/
+installers/*-staging-*/
 *.log
 .npm-cache/
 .playwright-browsers/

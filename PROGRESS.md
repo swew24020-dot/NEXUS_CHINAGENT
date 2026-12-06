@@ -35,6 +35,7 @@
 - Интеграционный Agent smoke через mock OpenAI-compatible API подтверждает два последовательных `write_file`, два подтверждения и запись двух файлов в рабочую папку.
 - Electron smoke сохраняет тестовый ключ профиля через `safeStorage` и расшифровывает его обратно; на текущей Windows DPAPI-проверка проходит.
 - Добавлен профиль `OpenAI Responses` для Xingchi: `/models`, `/responses`, Bearer-авторизация без дублирования `/v1`, обычные ответы и один раунд `function_call`/`function_call_output` с сохранением внутреннего цикла Agent. Ошибки провайдера показывают только статус и безопасные `message/code/type`, с редактированием ключа.
+- Версия проекта поднята до `0.2.0` по SemVer. Сборки установщиков организованы в `installers/v<version>/`, без смешивания артефактов разных релизов.
 
 ## Проверки
 
@@ -42,6 +43,8 @@
 - npm run build — проверка TypeScript и сборка Vite прошли. Vite предупреждает о размере чанка Monaco.
 - npm run smoke — интерфейс Electron, SQLite, восстановление и локальная Playwright-браузерная сессия прошли; ожидаемая проверка неизвестного проекта пишет ошибку в лог и завершается успешно.
 - `npm run installer -- --x64` — свежий установщик Responses-среза создан: `release/responses/NEXUS CODE Setup 0.1.0.exe` (375961986 байт). `release/responses/win-unpacked/NEXUS CODE.exe --smoke-test` завершился с кодом 0.
+- Для версии `0.2.0` штатный `npm run installer` пишет новый Windows x64 установщик в `installers/v0.2.0/NEXUS CODE Setup 0.2.0.exe` (375961662 байт, SHA-256 `EB4E9F004409ADE8C4B092F7C61A3C803B2AA3133864CE4022AF3DB8782BCEE6`). Предыдущие `0.1.0` артефакты сохранены отдельно.
+- Smoke упакованного `0.2.0` исполняемого файла завершился с кодом 0; staging-копия находится в `installers/v0.2.0-staging-35568/win-unpacked/NEXUS CODE.exe`.
 - Установщик NSIS для Windows x64 обновлён в `release/updates/NEXUS CODE Setup 0.1.0.exe` (встроен Chromium Playwright, 375967200 байт). Проверка запуска `release/updates/win-unpacked/NEXUS CODE.exe --smoke-test` с DPAPI round-trip завершилась с кодом 0. Установка на чистой Windows ещё не проверена.
 - Тихая установка этого NSIS-пакета в отдельную тестовую папку на текущей Windows завершилась с кодом 0; установленный `NEXUS CODE.exe --smoke-test` также завершился с кодом 0. Чистая Windows/VM недоступна.
 - Повторная тихая установка именно текущего установщика в `install-smoke-latest` завершилась с кодом 0, установленный smoke с DPAPI — с кодом 0; временная папка удалена.

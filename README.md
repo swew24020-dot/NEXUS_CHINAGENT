@@ -25,7 +25,7 @@ npm test
 npm run dev
 ```
 
-For a production build:
+For a production build and a versioned Windows installer:
 
 ```powershell
 npm run build
@@ -33,7 +33,11 @@ npm run smoke
 npm run installer
 ```
 
-The Windows x64 NSIS installer is written to `release/`. Unsigned builds use the default Electron icon and are intended for local testing.
+The Windows x64 NSIS installer is written to `installers/v<version>/`, for example `installers/v0.2.0/NEXUS CODE Setup 0.2.0.exe`. Unsigned builds use the default Electron icon and are intended for local testing. Previous installer folders are kept as release history.
+
+## Versioning
+
+NEXUS CODE follows semantic versioning. Patch releases contain fixes, minor releases add backwards-compatible features, and major releases may include breaking changes. The current release is **0.2.0**, the first release with the Xingchi OpenAI Responses adapter.
 
 ## Configure Xingchi
 
@@ -66,7 +70,7 @@ npm run build  TypeScript check and Vite production build
 npm run smoke  Electron, SQLite, DPAPI, and browser smoke checks
 ```
 
-The current Windows x64 installer was verified with the packaged `NEXUS CODE.exe --smoke-test`. See [PROGRESS.md](PROGRESS.md) for the exact artifact path and known verification limits.
+The current Windows x64 installer was verified with the packaged `NEXUS CODE.exe --smoke-test`. See [CHANGELOG.md](CHANGELOG.md), [installers/README.md](installers/README.md), and [PROGRESS.md](PROGRESS.md) for release history, artifact paths, and known verification limits.
 
 ## Security notes
 
