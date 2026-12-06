@@ -1,6 +1,9 @@
 node_modules/
 dist/
 release/
+site-build/
+site-package-stage/
+site-archive*.tgz
 *.log
 .npm-cache/
 .playwright-browsers/

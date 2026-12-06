@@ -1,53 +1,80 @@
 # NEXUS CODE
 
-Windows-приложение с открытым исходным кодом для работы с проектами и моделями через OpenAI-compatible API, OpenAI Responses API или Anthropic API. Подписка ChatGPT не требуется.
+**NEXUS CODE** is an open-source AI coding workspace for Windows. It connects local projects to the model provider you choose and keeps the important parts visible: context, tool calls, file diffs, approvals, and test results.
 
-## Установка
+[Project website](https://nexus-code-workspace.jocosegiraffe64.chatgpt.site) · [GitHub repository](https://github.com/swew24020-dot/NEXUS_CHINAGENT) · [MIT License](LICENSE)
 
-Нужны Windows 10/11 и Node.js 22 с npm. Из рабочей папки выполните:
+> The hosted website is a private owner preview at the moment. The desktop application and its source code are public.
 
-~~~powershell
+## What it does
+
+- **Agent mode with guarded changes.** Read-only inspection comes first. Every file creation or edit can be previewed and confirmed before it is applied.
+- **Provider freedom.** Use OpenAI-compatible APIs, OpenAI Responses API, Anthropic, Ollama, or a local gateway from the same profile panel.
+- **Xingchi Responses support.** Select `OpenAI Responses`, use `https://api.xingchiapi.com/v1`, and choose `gpt-6-astra`. NEXUS calls `GET /models` and `POST /responses` with `Authorization: Bearer <key>` and keeps the base path intact.
+- **Project tools.** Read files, search code, inspect Git, run approved tests, and write or edit workspace files through the existing Agent loop.
+- **Local-first security.** API keys are kept in Electron `safeStorage`/Windows DPAPI. Hidden paths, symlinks, unsafe commands, and shell operators are constrained.
+- **Desktop workflow.** Chat, Ask, Plan, and Agent modes share project history, snapshots, attachments, MCP tools, and an embedded Playwright browser.
+
+## Quick start
+
+Requirements: Windows 10/11 and Node.js 22 or newer.
+
+```powershell
 npm install
 npm test
 npm run dev
-~~~
+```
 
-Готовый установщик Windows x64 — `release/responses/NEXUS CODE Setup 0.1.0.exe`. Цифровая подпись отсутствует. Для повторной сборки выполните `npm run installer`.
+For a production build:
 
-## Подключение API
+```powershell
+npm run build
+npm run smoke
+npm run installer
+```
 
-В настройках добавьте профиль, укажите Base URL, протокол и ID модели. Для Xingchi с Responses API выберите протокол **OpenAI Responses**, Base URL `https://api.xingchiapi.com/v1` и модель `gpt-6-astra`. NEXUS обращается к `/models` и `/responses`, используя `Authorization: Bearer <key>` без добавления второго `/v1`. Для других совместимых сервисов используйте OpenAI-compatible, а для Anthropic — протокол Anthropic и адрес `https://api.anthropic.com/v1`.
+The Windows x64 NSIS installer is written to `release/`. Unsigned builds use the default Electron icon and are intended for local testing.
 
-Можно запросить список моделей или ввести ID вручную. Кнопка проверки отправляет короткий запрос выбранной модели. Укажите собственные endpoint чата и списка моделей, если сервер использует другие пути. Electron safeStorage шифрует ключ через DPAPI в Windows.
+## Configure Xingchi
 
-## Ollama
+1. Open **Settings** and create a new provider profile.
+2. Set **Protocol** to **OpenAI Responses**.
+3. Set **Base URL** to `https://api.xingchiapi.com/v1`.
+4. Enter your model, for example `gpt-6-astra`, and your API key.
+5. Use **List models** or **Test profile**.
 
-Запустите Ollama и загрузите модель через ollama pull <имя>. В настройках выберите «Профиль Ollama» и запросите список моделей. Локальный адрес по умолчанию — http://127.0.0.1:11434/v1. Для удалённого подключения требуется HTTPS. Включайте tool calling только для модели, которая его поддерживает.
+The Responses adapter maps system instructions, user/assistant history, `output_text`, `function_call`, and `function_call_output` into the existing Agent loop. Streaming is intentionally left for a later iteration; normal text and one tool-calling round are supported.
 
-В настройках можно экспортировать профили в JSON и импортировать их на другом компьютере. API-ключи вводятся отдельно. Импорт пропускает совпадающие профили и сохраняет ранее настроенные профили и ключи.
+## Other providers
 
-При заданных тарифах приложение показывает оценку расходов по токенам, о которых сообщает API. Лимит в USD блокирует новые генерации после достижения суммы, учтённой для профиля. Уже отправленный запрос может превысить лимит. Сумма не включает ответы без данных о токенах и расходы до введения учёта по профилям.
+For OpenAI-compatible gateways such as DeepSeek, Qwen, GLM, Kimi, OpenRouter, LM Studio, or llama.cpp, choose **OpenAI-compatible** and use the service's base URL. For Anthropic, choose **Anthropic** and use `https://api.anthropic.com/v1`. For local Ollama, use the default `http://127.0.0.1:11434/v1` profile and enable tools only for models that support them.
 
-## Проекты и режимы
+## Project modes
 
-Кнопка «Открыть папку» добавляет папку в список проектов. В выпадающем списке можно переключать проекты вместе с их файлами и историей чатов. «Без проекта» возвращает к общим чатам. Для создания пустого проекта нажмите «Новый проект», введите имя и выберите родительскую папку.
+- **Chat** — direct conversation with the selected model.
+- **Ask** — read-only project analysis.
+- **Plan** — produce a plan without modifying files.
+- **Agent** — use bounded tools and request confirmation for writes.
 
-Кнопка «Команды» открывает ручной запуск PowerShell в выбранной папке. Введите команду, например npm test. Окно показывает вывод, код завершения и кнопку отмены. Команды выполняются с правами пользователя Windows.
+The app also includes project switching, SQLite history, snapshots, Git inspection, MCP servers, attachments, proxy support, update checks, and a local Playwright browser session.
 
-Агентские команды требуют отдельного подтверждения. Для них отключены профили PowerShell, из окружения удаляются переменные с секретами, а shell-операторы и переходы выше корня проекта блокируются. Вывод ограничен, есть отмена и ограничение времени.
+## Tests and status
 
-Панель Git показывает статус файлов, изменения рабочей копии и изменения в индексе. Для неё нужен Git for Windows, установленный в Program Files.
+```text
+npm test       44 tests passing
+npm run build  TypeScript check and Vite production build
+npm run smoke  Electron, SQLite, DPAPI, and browser smoke checks
+```
 
-Панель «Точки проекта» сохраняет снимки видимых файлов в данных приложения. Перед восстановлением автоматически создаётся снимок текущего состояния. Скрытые файлы, `.git`, `node_modules` и символические ссылки исключены.
+The current Windows x64 installer was verified with the packaged `NEXUS CODE.exe --smoke-test`. See [PROGRESS.md](PROGRESS.md) for the exact artifact path and known verification limits.
 
-Chat отправляет запросы модели. Ask и Plan дают модели инструменты чтения. Agent дополнительно предлагает создание и точечное редактирование файлов. Каждая запись требует подтверждения. Ctrl+Enter отправляет задачу. Кнопка остановки отменяет сетевой запрос и ожидающее подтверждение.
+## Security notes
 
-Параллельные задачи получают собственный идентификатор, AbortController и зафиксированную рабочую папку. Изменяющий Agent блокирует второй изменяющий запуск в той же папке, но задачи в разных проектах изолированы. Agent может один раз делегировать read-only анализ субагенту; субагенты не получают инструменты записи и не могут запускать новые субагенты.
+- Never commit `.env`, API keys, provider exports, or application data.
+- Error messages expose only safe provider status and `error.message/code/type`; keys are redacted if a gateway echoes one.
+- Real provider credentials are not included in tests or this repository.
+- Review every Agent write before approving it.
 
-Кнопка MCP открывает список серверов. Поддерживаются локальные stdio-серверы без shell и удалённые HTTPS/локальные HTTP-серверы; после подключения инструменты обнаруживаются через `initialize` и `tools/list`. В профиле отдельно включаются MCP, браузер и desktop screenshot. Браузер работает через встроенный Playwright Chromium и принимает только HTTPS или локальный HTTP. Управление мышью/клавиатурой desktop появляется только при наличии отдельного драйвера; без него доступен только снимок экрана.
+## License
 
-Кнопка 📎 добавляет до четырёх изображений или текстовых файлов. Вложения ограничены по размеру, сохраняются в истории сессии и преобразуются в формат изображений выбранного API. В профиле можно указать HTTP(S)-proxy без встроенных credentials; уведомление о завершении задачи показывается, когда окно NEXUS CODE не в фокусе.
-
-История чатов хранится в SQLite. Содержимое прочитанных агентом файлов передаётся выбранному провайдеру. Скрытые пути и переходы по символическим ссылкам заблокированы.
-
-Состояние сборки и незавершённые возможности перечислены в [PROGRESS.md](PROGRESS.md).
+NEXUS CODE is released under the [MIT License](LICENSE).
